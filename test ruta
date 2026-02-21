@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Habesha Teff</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial;
+    background:#F8F5F0;
+    text-align:center;
+}
+
+header{
+    background:white;
+    padding:30px;
+}
+
+h1{
+    color:#8B5E3C;
+}
+
+button{
+    padding:8px 15px;
+    margin:5px;
+    border:none;
+    background:#8B5E3C;
+    color:white;
+    cursor:pointer;
+    border-radius:5px;
+}
+
+nav{
+    background:#8B5E3C;
+    padding:10px;
+}
+
+nav a{
+    color:white;
+    margin:10px;
+    text-decoration:none;
+    font-weight:bold;
+}
+
+section{
+    padding:40px 20px;
+}
+
+.product{
+    background:white;
+    padding:20px;
+    margin:15px auto;
+    width:280px;
+    border-radius:10px;
+}
+
+.product img{
+    width:100%;
+    border-radius:8px;
+}
+
+input{
+    padding:8px;
+    margin:5px;
+    width:80%;
+}
+
+.admin{
+    display:none;
+    background:white;
+    padding:20px;
+    width:300px;
+    margin:20px auto;
+    border-radius:10px;
+}
+
+footer{
+    background:white;
+    padding:20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Habesha Teff</h1>
+<p id="subtitle"></p>
+
+<button onclick="changeLang('de')">Deutsch</button>
+<button onclick="changeLang('en')">English</button>
+<button onclick="changeLang('ti')">ትግርኛ</button>
+<button onclick="changeLang('am')">አማርኛ</button>
+<button onclick="openAdmin()">Admin</button>
+</header>
+
+<nav>
+<a href="#shop" id="navShop"></a>
+<a href="#gallery" id="navGallery"></a>
+<a href="#video" id="navVideo"></a>
+<a href="#contact" id="navContact"></a>
+</nav>
+
+<section id="shop">
+<h2 id="shopTitle"></h2>
+<div id="products"></div>
+</section>
+
+<section id="gallery">
+<h2 id="galleryTitle"></h2>
+<img src="teff.jpg" width="250">
+<img src="injera.jpg" width="250">
+<img src="familie.jpg" width="250">
+</section>
+
+<section id="video">
+<h2 id="videoTitle"></h2>
+<iframe width="90%" height="400"
+src="https://www.youtube.com/embed/RtSfMk_YR9Q"
+allowfullscreen></iframe>
+</section>
+
+<section id="contact">
+<h2 id="contactTitle"></h2>
+<p id="contactText"></p>
+</section>
+
+<div class="admin" id="adminPanel">
+<h3>Admin Panel</h3>
+<input id="pName" placeholder="Produkt Name">
+<input id="pPrice" placeholder="Preis">
+<input id="pImg" placeholder="Bildname z.B. teff.jpg">
+<br>
+<button onclick="addProduct()">Hinzufügen</button>
+<button onclick="closeAdmin()">Schließen</button>
+</div>
+
+<footer>
+© 2026 Habesha Teff – Familienbetrieb Schweiz
+</footer>
+
+<script>
+
+// ---------------- PRODUCTS ----------------
+
+let products = JSON.parse(localStorage.getItem("products")) || [
+{name:"Teff-Mehl 1kg", price:"CHF 8.00", img:"teff.jpg"},
+{name:"Teff-Mehl 5kg", price:"CHF 35.00", img:"teff.jpg"},
+{name:"Frische Injera (10)", price:"CHF 18.00", img:"injera.jpg"}
+];
+
+function saveProducts(){
+localStorage.setItem("products", JSON.stringify(products));
+}
+
+function renderProducts(){
+let container = document.getElementById("products");
+container.innerHTML="";
+products.forEach((p,index)=>{
+container.innerHTML+=`
+<div class="product">
+<img src="${p.img}">
+<h3>${p.name}</h3>
+<p>${p.price}</p>
+<button onclick="order()">${text[currentLang].order}</button>
+<br><br>
+<button onclick="deleteProduct(${index})">❌</button>
+</div>`;
+});
+}
+
+function addProduct(){
+let name=document.getElementById("pName").value;
+let price=document.getElementById("pPrice").value;
+let img=document.getElementById("pImg").value;
+
+if(name && price && img){
+products.push({name:name,price:price,img:img});
+saveProducts();
+renderProducts();
+closeAdmin();
+}
+}
+
+function deleteProduct(i){
+products.splice(i,1);
+saveProducts();
+renderProducts();
+}
+
+function order(){
+window.open("https://wa.me/41765289863","_blank");
+}
+
+// ---------------- ADMIN ----------------
+
+function openAdmin(){
+let pass=prompt("Passwort eingeben:");
+if(pass==="ruta2026"){
+document.getElementById("adminPanel").style.display="block";
+}else{
+alert("Falsches Passwort");
+}
+}
+
+function closeAdmin(){
+document.getElementById("adminPanel").style.display="none";
+}
+
+// ---------------- LANGUAGE ----------------
+
+let currentLang="de";
+
+const text={
+de:{
+subtitle:"Natürliches Teff-Mehl & frische Injera in der Schweiz",
+shop:"Shop",
+gallery:"Bilder",
+video:"Video",
+contact:"Kontakt",
+shopTitle:"Unser Shop",
+galleryTitle:"Unsere Bilder",
+videoTitle:"Injera Tutorial",
+contactTitle:"Kontakt",
+contactText:"Hersteller: Ruta Semere | Email: ruta.semere@yahoo.com | WhatsApp: 076 528 98 63",
+order:"Per WhatsApp bestellen"
+},
+en:{
+subtitle:"Natural teff flour & fresh injera in Switzerland",
+shop:"Shop",
+gallery:"Pictures",
+video:"Video",
+contact:"Contact",
+shopTitle:"Our Shop",
+galleryTitle:"Our Pictures",
+videoTitle:"Injera Tutorial",
+contactTitle:"Contact",
+contactText:"Producer: Ruta Semere | Email: ruta.semere@yahoo.com | WhatsApp: 076 528 98 63",
+order:"Order via WhatsApp"
+},
+ti:{
+subtitle:"ተፍ ሓርጭ እና ሓዲሽ እንጀራ ኣብ ስዊዝርላንድ",
+shop:"ሽያጭ",
+gallery:"ስእሎታት",
+video:"ቪድዮ",
+contact:"ርክብ",
+shopTitle:"ሽያጭ",
+galleryTitle:"ስእሎታት",
+videoTitle:"እንጀራ ቪድዮ",
+contactTitle:"መገኛ",
+contactText:"ኣምራች: Ruta Semere | Email: ruta.semere@yahoo.com | WhatsApp: 076 528 98 63",
+order:"ብ WhatsApp ይኣዙ"
+},
+am:{
+subtitle:"የተፍ ዱቄት እና ትኩስ እንጀራ በስዊዘርላንድ",
+shop:"ሱቅ",
+gallery:"ስእሎች",
+video:"ቪድዮ",
+contact:"መገኛ",
+shopTitle:"ሱቅ",
+galleryTitle:"ስእሎች",
+videoTitle:"የእንጀራ ቪድዮ",
+contactTitle:"መገኛ",
+contactText:"አምራች: Ruta Semere | Email: ruta.semere@yahoo.com | WhatsApp: 076 528 98 63",
+order:"በ WhatsApp ይትዛዙ"
+}
+};
+
+function changeLang(lang){
+currentLang=lang;
+
+document.getElementById("subtitle").innerText=text[lang].subtitle;
+document.getElementById("navShop").innerText=text[lang].shop;
+document.getElementById("navGallery").innerText=text[lang].gallery;
+document.getElementById("navVideo").innerText=text[lang].video;
+document.getElementById("navContact").innerText=text[lang].contact;
+
+document.getElementById("shopTitle").innerText=text[lang].shopTitle;
+document.getElementById("galleryTitle").innerText=text[lang].galleryTitle;
+document.getElementById("videoTitle").innerText=text[lang].videoTitle;
+document.getElementById("contactTitle").innerText=text[lang].contactTitle;
+document.getElementById("contactText").innerText=text[lang].contactText;
+
+renderProducts();
+}
+
+changeLang("de");
+renderProducts();
+
+</script>
+
+</body>
+</html>
